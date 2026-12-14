@@ -1,5 +1,5 @@
 default quick_menu = True
-
+default last_menu_label = None
 init -1 python:
     ui_font = FontGroup()
     ui_font.add("DejaVuSans.ttf", 0x266A, 0x266A)
@@ -15,10 +15,28 @@ init -1 python:
         name = group_first_unlocked(group)
         if name:
             renpy.show_screen("cg_viewer", group=group, cg=name)
+init -2 python:
+    _old_label_callback = getattr(config, "label_callback", None)
+
+    def _record_menu_label(name, abnormal):
+        if name and name.startswith("menu_choice_"):
+            store.last_menu_label = name
+        if _old_label_callback:
+            _old_label_callback(name, abnormal)
+
+    config.label_callback = _record_menu_label
+
+style ruby_style is default:
+    size 12
+    yoffset -25
+    color None # 使用父文本相同的颜色。
+    font None #使用父文本相同的字体。
+
 style default:
     font ui_font
     size 24
     color "#ffffff"
+    ruby_style style.ruby_style
 
 style button_text:
     font ui_font
@@ -83,74 +101,75 @@ screen say(who, what):
                     color _cfg_color
                     slow_cps _cfg_cps
                     outlines [(2, "#2b1608", 0, 0)]
-        if quick_menu and cfg_get("show_info"):
-            add "ui/quickmenu.png" xpos 400 ypos 680 zoom 1.5 alpha _cfg_alpha_two
-            button:
-                xpos 397 ypos 678
-                xysize (74, 40)
-                background None
-                hover_background Solid("#ffffff26")
-                action ShowMenu("save")
-            button:
-                xpos 475 ypos 678
-                xysize (74, 40)
-                background None
-                hover_background Solid("#ffffff26")
-                action ShowMenu("load")
-            button:
-                xpos 550 ypos 678
-                xysize (96, 40)
-                background None
-                hover_background Solid("#ffffff26")
-                action QuickSave()
-            button:
-                xpos 645 ypos 678
-                xysize (96, 40)
-                background None
-                hover_background Solid("#ffffff26")
-                action QuickLoad()
-            button:
-                xpos 740 ypos 678
-                xysize (105, 40)
-                background None
-                hover_background Solid("#ffffff26")
-                action ShowMenu("preferences")
-            button:
-                xpos 857 ypos 678
-                xysize (40, 40)
-                background None
-                hover_background Solid("#ffffff26")
-                action Preference("auto-forward", "toggle")
-            button:
-                xpos 899 ypos 678
-                xysize (40, 40)
-                background None
-                hover_background Solid("#ffffff26")
-                action Skip()
-            button:
-                xpos 941 ypos 678
-                xysize (40, 40)
-                background None
-                hover_background Solid("#ffffff26")
-                action VoiceReplay()
-            button:
-                xpos 983 ypos 678
-                xysize (40, 40)
-                background None
-                hover_background Solid("#ffffff26")
-                action ShowMenu("history")
-            button:
-                xpos 1025 ypos 678
-                xysize (40, 40)
-                background None
-                hover_background Solid("#ffffff26")
-                action ShowMenu("history")
-            button:
-                xpos 1067 ypos 678
-                xysize (40, 40)
-                background None
-                hover_background Solid("#ffffff26")
-                action HideInterface()
+        if not _in_lang_menu:
+            if quick_menu and cfg_get("show_info"):
+                add "ui/quickmenu.png" xpos 400 ypos 680 zoom 1.5 alpha _cfg_alpha_two
+                button:
+                    xpos 397 ypos 678
+                    xysize (74, 40)
+                    background None
+                    hover_background Solid("#ffffff26")
+                    action ShowMenu("save")
+                button:
+                    xpos 475 ypos 678
+                    xysize (74, 40)
+                    background None
+                    hover_background Solid("#ffffff26")
+                    action ShowMenu("load")
+                button:
+                    xpos 550 ypos 678
+                    xysize (96, 40)
+                    background None
+                    hover_background Solid("#ffffff26")
+                    action QuickSave()
+                button:
+                    xpos 645 ypos 678
+                    xysize (96, 40)
+                    background None
+                    hover_background Solid("#ffffff26")
+                    action QuickLoad()
+                button:
+                    xpos 740 ypos 678
+                    xysize (105, 40)
+                    background None
+                    hover_background Solid("#ffffff26")
+                    action ShowMenu("preferences")
+                button:
+                    xpos 857 ypos 678
+                    xysize (40, 40)
+                    background None
+                    hover_background Solid("#ffffff26")
+                    action Preference("auto-forward", "toggle")
+                button:
+                    xpos 899 ypos 678
+                    xysize (40, 40)
+                    background None
+                    hover_background Solid("#ffffff26")
+                    action Skip()
+                button:
+                    xpos 941 ypos 678
+                    xysize (40, 40)
+                    background None
+                    hover_background Solid("#ffffff26")
+                    action VoiceReplay()
+                button:
+                    xpos 983 ypos 678
+                    xysize (40, 40)
+                    background None
+                    hover_background Solid("#ffffff26")
+                    action ShowMenu("history")
+                button:
+                    xpos 1025 ypos 678
+                    xysize (40, 40)
+                    background None
+                    hover_background Solid("#ffffff26")
+                    action (Jump(last_menu_label) if last_menu_label else NullAction())
+                button:
+                    xpos 1067 ypos 678
+                    xysize (40, 40)
+                    background None
+                    hover_background Solid("#ffffff26")
+                    action HideInterface()
 
 style quick_button:
     background None
@@ -169,9 +188,11 @@ style quick_button_text:
 screen choice(items):
     style_prefix "choice"
     vbox:
-        xpos 243
-        yalign 0.5
-        spacing 12
+        xpos 220
+        yalign 0.31
+        spacing 40
+        if items and items[0].action is None:
+            text items[0].caption
         for i in items:
             button:
                 xysize (793, 55)
@@ -179,10 +200,10 @@ screen choice(items):
                 hover_background ui_img("choice_hover")
                 action i.action
                 text i.caption:
-                    xalign 0.5
-                    yalign 0.5
-                    size 26
-                    color "#ffeacb"
+                    xalign 0.55
+                    yalign 0.45
+                    size 30
+                    color "#ffffff"
                     hover_color "#ffffff"
                     font ui_font
 
@@ -198,7 +219,7 @@ screen main_menu():
         Start(),
         ShowMenu("load"),
         ShowMenu("gallery"),
-        If(bgi_global(310) == 1, Start("ac_03harem"), Notify(U("locked"))),
+        If(bgi_global(310) == 1 and bgi_global(320) == 1, Start("ac_03harem"), Notify(U("locked"))),
         ShowMenu("preferences"),
         Quit(confirm=False),
     ]

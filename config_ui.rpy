@@ -29,6 +29,7 @@ default persistent.cfg_lang = None
 default persistent.cfg_edition = None
 
 init -2 python:
+    config.default_text_cps = 40
 
     CFG_TAB_ORDER = ["text", "game", "sound"]
     CFG_TAB_X = {"text": 371, "game": 521, "sound": 671}
@@ -42,7 +43,7 @@ init -2 python:
         "auto_after_choice": False,
         "font_common": False,
         "click_next": False,
-        "seen_instant": True,
+        "seen_instant": False,
         "skip_seen_instant": False,
         "skip_after_choice": False,
         "skip_unread": False,
@@ -288,7 +289,7 @@ init -2 python:
         # 不清 cfg_snap，所以重置后仍会显示成「已改动」，需再按一次反映。
         if cfg_lang_sel() != "sc":
             set_lang("sc")
-        persistent.steam_full = True
+        persistent.steam_full = False
         preferences.text_cps = config.default_text_cps or 40
         preferences.afm_time = 15
         for m in ("music", "sound", "voice"):
@@ -417,21 +418,6 @@ init -2 python:
 
         def get_style(self):
             return "bar", "vbar"
-
-
-    class CfgAllVolume(BarValue):
-        """「整体音量」：同时驱动 music / sound / voice 三个混音器。
-
-        Ren'Py 自带的 Preference("all volume") 在此版本会以 list 作为 mixer 键
-        查找音量字典而抛 TypeError，所以这里自己实现一个。"""
-
-        def get_adjustment(self):
-            return ui.adjustment(range=1.0, value=_cfg_avg_volume(),
-                                 step=0.02, changed=_cfg_set_all_volume)
-
-        def get_style(self):
-            return "bar", "vbar"
-
 
 transform cfg_dim:
     alpha 0.3
@@ -755,7 +741,7 @@ screen cfg_page_game():
 ##  声音&角色 / SOUND & CHARACTER CONFIG
 ## ---------------------------------------------------------------------
 screen cfg_page_sound():
-    use cfg_bar(CfgAllVolume(), 175, 164, 316, (113, 161), (532, 161))
+    use cfg_bar(Preference("main volume"), 175, 164, 316, (113, 161), (532, 161))
     use cfg_cb("mute_master", 466, 198, False)
 
     use cfg_bar(Preference("music volume"), 175, 264, 316, (113, 261), (532, 261))

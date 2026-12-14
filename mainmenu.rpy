@@ -4,6 +4,7 @@
 # layout module that normally provides `label main_menu_screen` is not loaded.
 # Provide it directly: show the baked title screen and wait for an action.
 label main_menu_screen:
+    play sound "audio/voice/all_000003.ogg"
     if _smoke_label():
         python:
             import os as _mm_os
@@ -31,4 +32,5 @@ label main_menu_screen:
     if _os.environ.get("BGI_UI_TOUR"):
         jump start
     call screen main_menu
+    with Dissolve(0.500)
     return

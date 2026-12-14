@@ -133,7 +133,7 @@ init -10 python:
 
 init -5 python:
     if persistent.steam_full is None:
-        persistent.steam_full = True
+        persistent.steam_full = False
     if persistent.bgi_flags is None:
         persistent.bgi_flags = {}
     if persistent.bgm_unlocked is None:
@@ -153,6 +153,13 @@ transform sprite_shake:
     linear 0.03 xoffset -6
     linear 0.03 xoffset 0
 
+transform rsprite_shake:
+    linear 0.03 xoffset 8
+    linear 0.03 xoffset -8
+    linear 0.03 xoffset 6
+    linear 0.03 xoffset -6
+    linear 0.03 xoffset 0
+    repeat
 transform move_right_to_left:
     zoom 1.5
     align (0.2, 0.5)
@@ -167,30 +174,45 @@ transform zoom_in_out:
 transform shake_y:
     pause 0.3
     linear 0.15 yoffset -15
+    pause 0.1
     linear 0.075 yoffset 0
 
 transform shake_y1:
     pause 0.3
     linear 0.2 yoffset -10
+    pause 0.1
     linear 0.1 yoffset 0
 
 transform shake_yx:
     pause 0.3
-    linear 0.2 yoffset 10
+    linear 0.2 yoffset 15
     pause 0.1
     linear 0.1 yoffset 0
 
 transform shake_x:
     pause 0.3
-    linear 0.2 xoffset -5
-    linear 0.2 xoffset 5
-    linear 0.2 xoffset 0
+    linear 0.15 xoffset -10
+    linear 0.3 xoffset 10
+    linear 0.15 xoffset 0
 
 transform shake_ry:
     yoffset 0
-    linear 0.25 yoffset -5
+    linear 0.125 yoffset -5
     linear 0.25 yoffset 5
     linear 0.125 yoffset 0
+    repeat
+
+transform shake_rxy:
+    yoffset 0
+    xoffset 0 
+    parallel:
+        linear 0.02 yoffset -5
+        linear 0.04 yoffset 5
+        linear 0.02 yoffset 0
+    parallel:
+        linear 0.02 xoffset -5
+        linear 0.04 xoffset 5
+        linear 0.02 xoffset 0
     repeat
 
 transform zoom_in_out1:
@@ -230,6 +252,16 @@ transform character_sequence:
         easeout 0.15 yoffset 0
     pause 0.1
     easein 0.2 xpos 0.4 alpha 0.0
+
+transform clip_area(x=100, y=200, w=1280, h=300):
+    crop (x, y, w, h)
+    crop_relative False
+    
+    # 定义一种类似底片/反色的恐怖效果
+transform horror_invert:
+    # 反转颜色 + 降低亮度 + 降低饱和度 (SaturationMatrix)
+    matrixcolor InvertMatrix(1.0) * BrightnessMatrix(0) * SaturationMatrix(0.7)
+
 init -9 python:
 
     # Strings used by Ren'Py's own confirm paths (overwrite/delete save,
