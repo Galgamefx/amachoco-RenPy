@@ -214,36 +214,53 @@ screen main_menu():
     tag menu
     add ui_img("title_art")
     $ boxes = ui_boxes("title_buttons")
+    $ harem_unlocked = (bgi_global(310) == 1 and bgi_global(320) == 1)
+    $ harem_unlocked_two = (bgi_global(300) == 1 or bgi_global(301) == 1 or bgi_global(302) == 1)
     $ acts = [
         Continue(),
         Start(),
         ShowMenu("load"),
-        ShowMenu("gallery"),
-        If(bgi_global(310) == 1 and bgi_global(320) == 1, Start("ac_03harem"), Notify(U("locked"))),
+        If(bgi_global(300) == 1 or bgi_global(301) == 1 or bgi_global(302) == 1,ShowMenu("gallery")),
+        If(bgi_global(310) == 1 and bgi_global(320) == 1, Start("ac_03harem")),
         ShowMenu("preferences"),
         Quit(confirm=False),
     ]
     for i in range(min(len(boxes), len(acts))):
         $ box = boxes[i]
-        imagebutton:
-            idle ui_crop("title_buttons", box)
-            hover ui_crop("title_buttons_hover", box)
-            xpos box[0]
-            ypos box[1]
-            action acts[i]
-    hbox:
-        xpos 20
-        ypos 16
-        spacing 10
-        textbutton "简体中文" action Function(set_lang, "sc") style "lang_button"
-        textbutton "繁體中文" action Function(set_lang, "tc") style "lang_button"
-        textbutton "日本語" action Function(set_lang, "jp") style "lang_button"
-    text U("version_tag"):
-        xpos 1180
-        ypos 40
-        size 18
-        color "#ffeacb"
-        outlines [(1, "#4a2c14", 0, 0)]
+        $ locked = (i == 4 and not harem_unlocked)
+        $ locked_two = (i == 3 and not harem_unlocked_two)
+        if locked:
+            add ui_img("SGTitle000103"):
+                xpos box[0]
+                ypos box[1]
+            button:
+                xpos box[0]
+                ypos box[1]
+                xysize (box[2] - box[0], box[3] - box[1])
+                background None
+                hover_background None
+                action acts[i]
+        else:
+            imagebutton:
+                idle ui_crop("title_buttons_locked" if locked_two else "title_buttons", box)
+                hover ui_crop("title_buttons_locked" if locked_two else "title_buttons_hover", box)
+                xpos box[0]
+                ypos box[1]
+                action acts[i]
+    if bgi_global(320) == 1:
+        text U("version_tag_r18"):
+            xpos 1180
+            ypos 40
+            size 18
+            color "#ffeacb"
+            outlines [(1, "#4a2c14", 0, 0)]
+    else:
+        text U("version_tag"):
+            xpos 1140
+            ypos 40
+            size 18
+            color "#ffeacb"
+            outlines [(1, "#4a2c14", 0, 0)]
 
 style lang_button:
     background "#00000066"
@@ -866,14 +883,22 @@ screen music_room():
         $ row = i % 9
         $ mx = 50 if col == 0 else 565
         $ my = 28 + 60 * row
-        button:
-            xpos mx
-            ypos my
-            xysize (490, 36)
-            background (Solid("#ff7fbf40") if _music_playing == m else None)
-            hover_background Solid("#ff7fbf33")
-            action (Function(play_bgm, m) if bgm_unlocked(m) else Notify(U("locked")))
-
+        if bgm_unlocked(m):
+            button:
+                xpos mx
+                ypos my
+                xysize (490, 36)
+                background (Solid("#ff7fbf40") if _music_playing == m else None)
+                hover_background Solid("#ff7fbf33")
+                action (Function(play_bgm, m) if bgm_unlocked(m) else Notify(U("locked")))
+        else:
+            button:
+                xpos mx
+                ypos my
+                xysize (490, 36)
+                background None
+                hover_background Solid("#ff7fbf33")
+                add ui_img("music_locked") xpos -1 ypos 1 xysize (490, 37)
     # The gallery chrome also carries the Page1-3 paw row, which the
     # music room does not have; only take the tab column and the two
     # exit pills from it.
@@ -1068,3 +1093,61 @@ transform notify_appear:
         linear 0.15 alpha 1.0
     on hide:
         linear 0.25 alpha 0.0
+
+transform skip_pulse:
+    on show:
+        xoffset 460
+        alpha 0.0
+        parallel:
+            linear 0.3 xoffset 0
+        parallel:
+            linear 0.3 alpha 1.0
+
+    # 关闭：向右滑出 + 淡出
+    on hide:
+        parallel:
+            linear 0.3 xoffset 460
+        parallel:
+            linear 0.3 alpha 0.0
+screen skip_indicator():
+    pass
+
+screen skip_toast():
+    zorder 100
+    $ _in_menu = getattr(renpy.context(), "_menu", False)
+    showif config.skipping and not _in_menu:
+            fixed at skip_pulse:
+                xpos 1250
+                xanchor 1.0
+                ypos 24
+                xysize (357, 31)   # 按你图片大小调整
+                # 底层：棕色装饰条（按需缩放）
+                add ui_img("SGTlp990000"):
+                        xalign 1.0
+                        yalign 0.5
+                        fit "contain"
+                    # 上层：白色文字/图案
+                add ui_img("SGTlp000006"):
+                        xalign 1.0
+                        yalign 0.5
+                        fit "contain"  # 按实际调，fit "contain" 也可以
+    showif preferences.afm_enable and not config.skipping and not _in_menu and renpy.get_screen("choice") is None:
+            fixed at skip_pulse:
+                xpos 1250
+                xanchor 1.0
+                ypos 24
+                xysize (357, 31)   # 按你图片大小调整
+                # 底层：棕色装饰条（按需缩放）
+                add ui_img("SGTlp990000"):
+                        xalign 1.0
+                        yalign 0.5
+                        fit "contain"
+                    # 上层：白色文字/图案
+                add ui_img("SGTlp000005"):
+                        xalign 1.0
+                        yalign 0.5
+                        fit "contain"  # 按实际调，fit "contain" 也可以
+
+init python:
+    if "skip_toast" not in config.overlay_screens:
+        config.overlay_screens.append("skip_toast")

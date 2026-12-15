@@ -1,5 +1,6 @@
 default _in_lang_menu = False
 label splashscreen:
+    scene black_bar
     if persistent.lang is None:
         $ _in_lang_menu = True
         menu lang:

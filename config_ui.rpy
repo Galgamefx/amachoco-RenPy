@@ -758,8 +758,8 @@ screen cfg_page_sound():
     use cfg_cb("voice_stop_page", 81, 603)
 
     # 角色个别设定
-    add ui_img("cfgw_ph_circle") xpos 713 ypos 255
-    add ui_img("cfgw_ph_rect") xpos 708 ypos 368
+    $ _char = cfg_char_sel()
+    add ui_img("cfgw_char_" + _char) xpos 680 ypos 175
 
     button:
         xpos 856
