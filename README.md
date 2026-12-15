@@ -22,8 +22,12 @@ ND（No Derivatives，禁止改编）：你可自由地分享本作品，但您�
 
 使用到的开源工具：[Bgi_asdis](https://github.com/KlparetlR/Bgi_asdis)（分析函数参数作用）、[GARbro](https://github.com/morkt/GARbro)
 
+## 下载
+
+https://github.com/Galgamefx/amachoco-RenPy/releases/tag/v1.0.0
+
 ## 注意事项
 
-第一次尝试跨引擎移植，还没有做完，会逐步完善内容
+第一次尝试跨引擎移植
 
 使用8.5.3版本的renpy
